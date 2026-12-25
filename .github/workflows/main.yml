@@ -5,14 +5,14 @@ jobs:
   activation:
     name: Request manual activation file
     runs-on: ubuntu-latest
+    container:
+      image: unityci/editor:ubuntu-2022.3.20f1-base-3
     steps:
-      - name: Request manual activation file
-        id: getManualLicenseFile
-        uses: game-ci/unity-request-activation-file@v3
-        with:
-          unityVersion: 2022.3.20f1
-      - name: Expose as artifact
+      - name: Generate activation file
+        run: |
+          unity-editor -batchmode -nographics -logFile /dev/stdout -quit -createManualActivationFile || true
+      - name: Upload activation file
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.getManualLicenseFile.outputs.filePath }}
-          path: ${{ steps.getManualLicenseFile.outputs.filePath }}
+          name: Unity_v2022.3.20f1.alf
+          path: "*.alf"
