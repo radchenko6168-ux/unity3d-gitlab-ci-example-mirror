@@ -1,18 +1,23 @@
-name: Acquire activation file
+name: Build Android APK
 on:
   workflow_dispatch: {}
 jobs:
-  activation:
-    name: Request manual activation file
+  build:
+    name: Build for Android
     runs-on: ubuntu-latest
-    container:
-      image: unityci/editor:ubuntu-2022.3.20f1-base-3
     steps:
-      - name: Generate activation file
-        run: |
-          unity-editor -batchmode -nographics -logFile /dev/stdout -quit -createManualActivationFile || true
-      - name: Upload activation file
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Build Unity Project
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          androidExportType: androidPackage
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Unity_v2022.3.20f1.alf
-          path: "*.alf"
+          name: SurvivalGame-Android
+          path: build/Android
